@@ -37,3 +37,18 @@ function operate (operator, operand1, operand2) {
             break;
     }
 }
+
+let digitButtons = document.querySelectorAll("#digits > button");
+
+let calcDisplay = document.querySelector("#display");
+
+for (let i = 0; i < digitButtons.length; i++) {
+    digitButtons[i].addEventListener("click", (e) => {
+        calcDisplay.textContent += e.target.textContent;
+        console.log("yay");
+    })
+}
+
+let clearButton = document.querySelector(`#clear`);
+
+clearButton.addEventListener("click", () => calcDisplay.textContent = ``);
