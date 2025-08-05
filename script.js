@@ -62,14 +62,16 @@ let secondaryDisplayActive = false;
 
 let clearButton = document.querySelector(`#clear`);
 
-clearButton.addEventListener("click", () => {
+function clear() {
     currentOperand = '';
     currentOperator = ``;
     calcDisplay.textContent = ``;
     secondaryDisplay.textContent = ``;
     calcDisplayActive = false;
     secondaryDisplayActive = false;
-});
+}
+
+clearButton.addEventListener("click", clear);
 
 let operatorButtons = document.querySelectorAll("#operators > button");
 let previousOperand;
@@ -129,4 +131,18 @@ function calculate() {
 }
 
 equalButton.addEventListener("click", calculate);
+
+let backSpace = document.querySelector("#backspace");
+
+backSpace.addEventListener("click", () => {
+    if(resultDisplayed){
+        clear();
+        return;
+    }
+    currentOperand = currentOperand.slice(0,-1);
+    calcDisplay.textContent = currentOperand;
+    if(currentOperand == '') {
+        calcDisplayActive = false;
+    }
+})
 
