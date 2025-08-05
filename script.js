@@ -81,6 +81,7 @@ for (let i = 0; i < operatorButtons.length; i++) {
         if (calcDisplayActive) {
             if(secondaryDisplayActive) {
                 calculate();
+                previousOperand = currentOperand;
             }
 
             currentOperator = operatorButtons[i].textContent;
@@ -118,7 +119,7 @@ function calculate() {
             calcDisplay.textContent = 'Math Err';
         } else {
             currentOperand = 
-            operate(currentOperator, previousOperand, parseInt(currentOperand));
+            operate(currentOperator, Number(previousOperand), Number(currentOperand));
             
             calcDisplay.textContent = currentOperand;
         }
@@ -146,3 +147,20 @@ backSpace.addEventListener("click", () => {
     }
 })
 
+
+let decimalButton = document.querySelector("#decimalPoint");
+
+decimalButton.addEventListener("click", () => {
+
+    if (currentOperand == '' || resultDisplayed) {
+        currentOperand = "0.";
+        calcDisplay.textContent = currentOperand;
+        resultDisplayed = false;
+        return;
+    }
+
+    if (!currentOperand.includes(".")) {
+        currentOperand += ".";
+        calcDisplay.textContent = currentOperand;
+    }
+})
