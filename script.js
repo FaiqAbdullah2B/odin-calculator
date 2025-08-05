@@ -76,6 +76,10 @@ clearButton.addEventListener("click", clear);
 let operatorButtons = document.querySelectorAll("#operators > button");
 let previousOperand;
 
+function operatorPressed() {
+    
+}
+
 for (let i = 0; i < operatorButtons.length; i++) {
     operatorButtons[i].addEventListener("click", () => {
         if (calcDisplayActive) {
@@ -108,6 +112,8 @@ for (let i = 0; i < operatorButtons.length; i++) {
         }
     })
 }
+
+
 
 let equalButton = document.querySelector("#equal");
 
@@ -163,4 +169,87 @@ decimalButton.addEventListener("click", () => {
         currentOperand += ".";
         calcDisplay.textContent = currentOperand;
     }
+})
+
+document.addEventListener("keydown", (e) => {
+    if (e.key >= "0" && e.key <= "9") {
+        if (resultDisplayed) {
+            resultDisplayed = false;
+            currentOperand = '';
+        }
+        currentOperand += e.key;
+        calcDisplay.textContent = currentOperand;
+        calcDisplayActive = true;
+        return;
+    }
+
+    if (e.key == "=" || e.key == "Enter") {
+        calculate();
+        return;
+    }
+
+    if (e.key == "+" || e.key == "-" || e.key == "*" || e.key == "/") {
+        if (calcDisplayActive) {
+            if(secondaryDisplayActive) {
+                calculate();
+                previousOperand = currentOperand;
+            }
+
+            currentOperator = e.key;
+            
+            previousOperand = currentOperand
+
+            currentOperand = '';
+
+            secondaryDisplay.textContent = `${previousOperand} 
+            ${currentOperator}`;
+
+            secondaryDisplayActive = true;
+
+            calcDisplay.textContent = '';
+
+            calcDisplayActive = false;
+
+        } else { 
+            currentOperator = e.key;
+
+            secondaryDisplay.textContent = `${previousOperand} 
+            ${currentOperator}`;
+
+        }
+
+        return;
+    }
+
+    if (e.key == "." ) {
+        if (currentOperand == '' || resultDisplayed) {
+            currentOperand = "0.";
+            calcDisplay.textContent = currentOperand;
+            resultDisplayed = false;
+            return;
+        }
+
+        if (!currentOperand.includes(".")) {
+            currentOperand += ".";
+            calcDisplay.textContent = currentOperand;
+        }
+    }
+
+    if (e.key == "Backspace") {
+        if(resultDisplayed){
+            clear();
+            return;
+        }
+        currentOperand = currentOperand.slice(0,-1);
+        calcDisplay.textContent = currentOperand;
+        if(currentOperand == '') {
+            calcDisplayActive = false;
+        }
+        return;
+    }
+
+    if (e.key == "Escape") {
+        clear();
+    }
+
 })
