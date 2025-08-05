@@ -6,9 +6,11 @@ function subtract (a, b) {
     return a - b;
 }
 
+let calcDisplay = document.querySelector("#display");
+
+
 function divide (a, b) {
     if (b==0) {
-        handleDivisionByZero();
         return;
     }
 
@@ -18,6 +20,7 @@ function divide (a, b) {
 function multiply (a, b) {
     return a * b;
 }
+
 
 let operator, operand1, operand2;
 
@@ -35,14 +38,21 @@ function operate (operator, operand1, operand2) {
 }
 
 let digitButtons = document.querySelectorAll("#digits > button");
+let currentOperand = '';
+let currentOperator = "";
 
-let calcDisplay = document.querySelector("#display");
 let secondaryDisplay = document.querySelector("#secondaryDisplay");
 
+let resultDisplayed = false;
 
 for (let i = 0; i < digitButtons.length; i++) {
     digitButtons[i].addEventListener("click", (e) => {
-        calcDisplay.textContent += e.target.textContent;
+        if (resultDisplayed) {
+            resultDisplayed = false;
+            currentOperand = '';
+        }
+        currentOperand += e.target.textContent;
+        calcDisplay.textContent = currentOperand;
         calcDisplayActive = true;
     })
 }
@@ -53,6 +63,8 @@ let secondaryDisplayActive = false;
 let clearButton = document.querySelector(`#clear`);
 
 clearButton.addEventListener("click", () => {
+    currentOperand = '';
+    currentOperator = ``;
     calcDisplay.textContent = ``;
     secondaryDisplay.textContent = ``;
     calcDisplayActive = false;
@@ -60,27 +72,23 @@ clearButton.addEventListener("click", () => {
 });
 
 let operatorButtons = document.querySelectorAll("#operators > button");
-
-let currentOperator = "";
-
-let currentOperand;
-
+let previousOperand;
 
 for (let i = 0; i < operatorButtons.length; i++) {
     operatorButtons[i].addEventListener("click", () => {
         if (calcDisplayActive) {
             if(secondaryDisplayActive) {
-                return;
-            }
-
-            if (!secondaryDisplayActive) {
-                currentOperand = calcDisplay.textContent;
+                calculate();
             }
 
             currentOperator = operatorButtons[i].textContent;
             
-            secondaryDisplay.textContent = `${currentOperand} 
-            ${currentOperator} `;
+            previousOperand = currentOperand
+
+            currentOperand = '';
+
+            secondaryDisplay.textContent = `${previousOperand} 
+            ${currentOperator}`;
 
             secondaryDisplayActive = true;
 
@@ -88,19 +96,37 @@ for (let i = 0; i < operatorButtons.length; i++) {
 
             calcDisplayActive = false;
 
-            console.log("ayo");
+        } else { 
+            currentOperator = operatorButtons[i].textContent;
+
+            secondaryDisplay.textContent = `${previousOperand} 
+            ${currentOperator}`;
+
         }
     })
 }
 
 let equalButton = document.querySelector("#equal");
 
-equalButton.addEventListener("click", () => {
-    if(calcDisplayActive && secondaryDisplayActive) {
-        calcDisplay.textContent = 
-        operate(currentOperator, currentOperand, calcDisplay.textContent);
+function calculate() {
+        if(calcDisplayActive && secondaryDisplayActive) {
 
+        if(currentOperator == '/' && currentOperand == '0') {
+            currentOperand = '';
+            calcDisplay.textContent = 'Math Err';
+        } else {
+            currentOperand = 
+            operate(currentOperator, previousOperand, parseInt(currentOperand));
+            
+            calcDisplay.textContent = currentOperand;
+        }
+
+        currentOperator = '';
         secondaryDisplay.textContent = '';
         secondaryDisplayActive = false;
+        resultDisplayed = true;
     }
-})
+}
+
+equalButton.addEventListener("click", calculate);
+
